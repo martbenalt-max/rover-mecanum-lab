@@ -1,38 +1,37 @@
-ROVER MECANUM LAB — START HERE
-===============================
+ROVER MECANUM LAB — ONLINE DEPLOY
+=================================
 
-This project contains a browser-based 3D rover simulator and a small LAN server
-for QR-based phone control.
+This package is prepared for Render hosting so students can connect from
+different Wi-Fi networks or mobile data. GitHub Pages alone cannot run the
+WebSocket backend; this app serves the page and WebSocket relay together.
 
-REQUIREMENTS
-- Windows 10/11, macOS or Linux
-- Python 3.10+
-- PC and phone connected to the SAME Wi-Fi
-- Internet connection in browser for Three.js CDN and QR image generation
+FILES
+- index.html: simulator UI and Three.js rover
+- app.py: FastAPI HTTP + WebSocket relay
+- requirements.txt: runtime dependencies
+- render.yaml: deployment configuration
 
-START (Windows)
-1. Extract the ZIP to a folder.
-2. Open that folder in Explorer.
-3. In the folder address bar type cmd and press Enter.
-4. Run:
-   py -m pip install websockets
-   py server.py
-5. Open http://localhost:8765 on the PC.
-6. Scan the QR shown in the simulator using the phone camera.
-7. Allow Python through Windows Firewall if prompted (private network only).
+DEPLOY WITH RENDER
+1. Upload/replace these four files in your GitHub repository (root).
+   Keep index.html, app.py, requirements.txt, render.yaml in repository root.
+2. Open https://render.com and create/sign in to an account.
+3. Choose New -> Web Service, connect the GitHub repository.
+4. Render should detect render.yaml. If asked, use:
+   Build: pip install -r requirements.txt
+   Start: uvicorn app:app --host 0.0.0.0 --port $PORT
+5. Deploy. Wait until service status is Live.
+6. Open the public Render URL from your PC. QR is generated in the app.
+7. Scan the QR using a phone on any network. Desktop and mobile paired via
+   per-page room token; separate desktop tabs generate separate room tokens.
 
-The QR uses the PC's local Wi-Fi IP. Phone access only works while same LAN.
-This is a simulation. The phone joystick commands are relayed through the
-WebSocket server (port 8766); do not expose ports publicly.
+NOTE
+- Render free service may sleep when idle and cold-start on first visit.
+- The QR image comes from a QR image endpoint, so browser internet access needed.
+- Three.js is loaded from CDN; internet access needed for the 3D rendering.
+- Avoid entering student names or sensitive personal data.
+- This is a visual simulation, not validated real robot physics.
 
-Controls:
-- W/S: forward/reverse
-- A/D: lateral strafe
-- Left/Right arrows: yaw rotation
-- Touch joystick: translation
-- Manual/autopilot selector; mission selector; stop button.
-
-Notes:
-- Uses Three.js for real-time 3D graphics. Wheel and roller animation are a
-  visual kinematic model; this is not a validated physical dynamics solver.
-- QR image is rendered by an external QR endpoint; don't use it for secrets.
+LOCAL TEST (optional)
+py -m pip install -r requirements.txt
+py -m uvicorn app:app --host 127.0.0.1 --port 8000
+Open http://localhost:8000
